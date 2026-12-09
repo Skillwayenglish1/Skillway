@@ -34,6 +34,16 @@ jobs:
           VITE_GITHUB_PAGES: "true"
         run: npm run build
 
+      - name: Verify static output
+        run: |
+          test -f dist/client/index.html
+          test -f dist/client/404.html
+          test -f dist/client/.nojekyll
+          test -f dist/client/CNAME
+          if grep -rq --include='*.html' "/__l5e/assets-v1/" dist/client; then
+            echo "::warning::Found Lovable-only /__l5e/assets-v1/ asset URLs in prerendered HTML; those images will 404 on GitHub Pages."
+          fi
+
       - name: Publish to gh-pages branch
         run: |
           cd dist/client

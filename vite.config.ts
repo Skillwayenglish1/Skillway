@@ -10,7 +10,8 @@ import type { Plugin } from "vite";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 const isGitHubPages = process.env["GITHUB_PAGES"] === "true";
-const basePath = process.env["VITE_BASE_PATH"] ?? (isGitHubPages ? "/Skillway/" : "/");
+const customDomain = process.env["VITE_CUSTOM_DOMAIN"] ?? "skillway.uz";
+const basePath = process.env["VITE_BASE_PATH"] ?? "/";
 
 function gitHubPagesArtifactsPlugin(): Plugin {
   let root = process.cwd();
@@ -29,6 +30,9 @@ function gitHubPagesArtifactsPlugin(): Plugin {
         const outDir = resolve(root, clientOutDir);
         await copyFile(resolve(outDir, "index.html"), resolve(outDir, "404.html"));
         await writeFile(resolve(outDir, ".nojekyll"), "");
+        if (customDomain) {
+          await writeFile(resolve(outDir, "CNAME"), `${customDomain}\n`);
+        }
       },
     },
   };
